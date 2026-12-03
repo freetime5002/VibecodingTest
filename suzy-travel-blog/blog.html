@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>블로그 — Wander With Suzy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FFF8F0;
+    --coral: #FF6B6B;
+    --coral-dark: #e85555;
+    --green: #2D6A4F;
+    --ink: #24302a;
+    --muted: #6b7a72;
+    --serif: 'Playfair Display', Georgia, serif;
+    --sans: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--cream); color: var(--ink); font-family: var(--sans); line-height: 1.6; }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; }
+
+  /* 네비게이션 (index.html과 동일) */
+  .nav {
+    position: sticky; top: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px clamp(16px, 5vw, 48px);
+    background: rgba(255, 248, 240, .92); backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(45, 106, 79, .12);
+  }
+  .logo { font-family: var(--serif); font-weight: 700; font-size: 1.2rem; color: var(--green); text-decoration: none; }
+  .logo span { color: var(--coral); }
+  .nav ul { display: flex; gap: clamp(14px, 4vw, 32px); list-style: none; }
+  .nav ul a { text-decoration: none; font-weight: 500; font-size: .95rem; padding: 4px 0; border-bottom: 2px solid transparent; transition: .2s; }
+  .nav ul a:hover, .nav ul a.current { color: var(--coral); border-color: var(--coral); }
+
+  /* 페이지 헤더 */
+  .page-head {
+    text-align: center; padding: clamp(48px, 9vw, 96px) 20px clamp(24px, 4vw, 40px);
+    background: radial-gradient(circle at 85% 30%, rgba(255,107,107,.12), transparent 45%),
+                radial-gradient(circle at 10% 70%, rgba(45,106,79,.1), transparent 45%);
+  }
+  .eyebrow { text-transform: uppercase; letter-spacing: .3em; font-size: .75rem; color: var(--coral); font-weight: 600; margin-bottom: 12px; }
+  .page-head h1 { font-family: var(--serif); font-weight: 900; font-size: clamp(2.2rem, 7vw, 4rem); color: var(--green); line-height: 1.1; }
+  .page-head p { margin-top: 12px; color: var(--muted); font-size: clamp(.95rem, 2vw, 1.1rem); }
+
+  /* 게시물 그리드: 데스크톱 2열, 모바일 1열 */
+  main { max-width: 1100px; margin: 0 auto; padding: 24px clamp(16px, 5vw, 48px) clamp(48px, 8vw, 96px); }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(20px, 3vw, 32px); }
+
+  .card {
+    background: #fff; border-radius: 18px; overflow: hidden;
+    display: flex; flex-direction: column;
+    box-shadow: 0 2px 8px rgba(36,48,42,.06);
+    transition: transform .3s ease, box-shadow .3s ease;
+  }
+  .card:hover { transform: scale(1.02); box-shadow: 0 16px 36px rgba(36,48,42,.16); }
+  .thumb { overflow: hidden; aspect-ratio: 16 / 9; background: #e9e2d8; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+  .card:hover .thumb img { transform: scale(1.05); }
+  .card-body { padding: 20px 24px 24px; display: flex; flex-direction: column; flex: 1; }
+  .card time { font-size: .8rem; font-weight: 600; color: var(--coral); }
+  .card h2 { font-family: var(--serif); font-size: clamp(1.15rem, 2.4vw, 1.4rem); color: var(--green); line-height: 1.3; margin: 6px 0 8px; }
+  .card p {
+    color: var(--muted); font-size: .94rem; flex: 1;
+    display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .more { align-self: flex-start; margin-top: 14px; color: var(--coral); font-weight: 600; text-decoration: none; }
+  .more:hover { color: var(--coral-dark); text-decoration: underline; }
+
+  footer { text-align: center; padding: 28px 16px; color: var(--muted); font-size: .85rem; }
+
+  @media (max-width: 700px) {
+    .grid { grid-template-columns: 1fr; }
+    .card:hover { transform: scale(1.01); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card, .thumb img { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html#home" class="logo">Wander<span>.</span>Suzy</a>
+  <ul>
+    <li><a href="index.html#home">홈</a></li>
+    <li><a href="blog.html" class="current">블로그</a></li>
+    <li><a href="about.html">소개</a></li>
+  </ul>
+</nav>
+
+<header class="page-head">
+  <div class="eyebrow">Journal</div>
+  <h1>여행 이야기</h1>
+  <p>길 위에서 만난 맛, 풍경, 그리고 사람들의 기록</p>
+</header>
+
+<main>
+  <div class="grid" id="posts"></div>
+</main>
+
+<footer>© 2026 Wander With Suzy. All rights reserved.</footer>
+
+<script>
+  const posts = [
+    { seed: 'lisbon', date: '2026-11-20', title: '리스본의 골든 아워를 쫓아서',
+      excerpt: '트램 28번을 타고 언덕을 오르내리다 마주한 노을. 파스테이스 데 나타 한 입이면 하루가 완벽해집니다. 알파마 골목의 파두 선율까지 함께 담았어요.' },
+    { seed: 'bangkok', date: '2026-11-08', title: '방콕 길거리 음식 완전 정복',
+      excerpt: '팟타이부터 망고 스티키 라이스까지, 야시장 골목마다 숨어 있는 진짜 맛집 12곳을 소개합니다. 현지인 줄 서는 곳만 골랐어요.' },
+    { seed: 'bali', date: '2026-10-27', title: '새벽 5시, 발리의 계단식 논',
+      excerpt: '안개 낀 논둑길을 걷고 사원에서 향을 피우고, 오후엔 파도 위에서. 발리에서의 완벽한 하루를 시간대별로 정리했습니다.' },
+    { seed: 'tokyo', date: '2026-10-12', title: '도쿄, 벚꽃과 절제된 혼돈',
+      excerpt: '신주쿠의 네온에서 우에노 공원의 분홍빛 터널까지. 제가 사랑하는 도시의 가장 도쿄다운 얼굴을 모았습니다.' },
+    { seed: 'marrakech', date: '2026-09-30', title: '마라케시 수크에서 길 잃기',
+      excerpt: '향신료 냄새, 흥정 소리, 알록달록한 램프들. 길을 잃어야 비로소 보이는 마라케시 수크의 숨은 매력을 이야기합니다.' },
+    { seed: 'amalfi', date: '2026-09-14', title: '아말피 해안 절벽길 드라이브',
+      excerpt: '레몬 나무 사이로 이어지는 아슬아슬한 해안도로. 가장 푸른 바다를 만나는 포지타노–아말피 코스 가이드입니다.' },
+    { seed: 'hanoi', date: '2026-08-29', title: '하노이 구시가지의 포 한 그릇',
+      excerpt: '오토바이 물결 사이로 피어오르는 김, 작은 플라스틱 의자에 앉아 먹는 소고기 쌀국수. 새벽 포 맛집 지도를 공개합니다.' },
+    { seed: 'santorini', date: '2026-08-11', title: '산토리니, 푸른 돔 위로 지는 해',
+      excerpt: '이아 마을의 석양 명당과 사람 적은 시간대, 그리고 그리스식 해산물 식탁까지. 믿기 힘든 노을을 만나는 법입니다.' }
+  ];
+
+  const fmt = d => new Date(d + 'T00:00:00').toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
+
+  document.getElementById('posts').innerHTML = posts.map(p => `
+    <article class="card">
+      <div class="thumb"><img src="https://picsum.photos/seed/suzy-${p.seed}-blog/800/450" alt="${p.title}" loading="lazy"></div>
+      <div class="card-body">
+        <time datetime="${p.date}">${fmt(p.date)}</time>
+        <h2>${p.title}</h2>
+        <p>${p.excerpt}</p>
+        <a href="#" class="more">더 보기 →</a>
+      </div>
+    </article>`).join('');
+</script>
+</body>
+</html>

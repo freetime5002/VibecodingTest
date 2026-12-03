@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>소개 — Wander With Suzy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FFF8F0;
+    --coral: #FF6B6B;
+    --coral-dark: #e85555;
+    --green: #2D6A4F;
+    --ink: #24302a;
+    --muted: #6b7a72;
+    --serif: 'Playfair Display', Georgia, serif;
+    --sans: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--cream); color: var(--ink); font-family: var(--sans); line-height: 1.7; }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; }
+
+  /* 네비게이션 (다른 페이지와 동일) */
+  .nav {
+    position: sticky; top: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px clamp(16px, 5vw, 48px);
+    background: rgba(255, 248, 240, .92); backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(45, 106, 79, .12);
+  }
+  .logo { font-family: var(--serif); font-weight: 700; font-size: 1.2rem; color: var(--green); text-decoration: none; }
+  .logo span { color: var(--coral); }
+  .nav ul { display: flex; gap: clamp(14px, 4vw, 32px); list-style: none; }
+  .nav ul a { text-decoration: none; font-weight: 500; font-size: .95rem; padding: 4px 0; border-bottom: 2px solid transparent; transition: .2s; }
+  .nav ul a:hover, .nav ul a.current { color: var(--coral); border-color: var(--coral); }
+
+  section { padding: clamp(40px, 7vw, 80px) clamp(16px, 5vw, 48px); }
+  .wrap { max-width: 1000px; margin: 0 auto; }
+  h2.title { font-family: var(--serif); font-size: clamp(1.8rem, 5vw, 2.7rem); color: var(--green); text-align: center; line-height: 1.2; }
+
+  /* 히어로 */
+  .hero {
+    text-align: center; padding-top: clamp(56px, 10vw, 110px);
+    background: radial-gradient(circle at 15% 25%, rgba(255,107,107,.14), transparent 40%),
+                radial-gradient(circle at 85% 75%, rgba(45,106,79,.14), transparent 42%);
+  }
+  .avatar {
+    width: clamp(150px, 28vw, 220px); height: clamp(150px, 28vw, 220px); margin: 0 auto 26px;
+    border-radius: 50%; object-fit: cover; border: 6px solid var(--coral);
+    box-shadow: 0 12px 32px rgba(255,107,107,.35);
+  }
+  .eyebrow { text-transform: uppercase; letter-spacing: .3em; font-size: .75rem; color: var(--coral); font-weight: 600; margin-bottom: 10px; }
+  .hero h1 { font-family: var(--serif); font-weight: 900; font-size: clamp(2.6rem, 9vw, 5rem); color: var(--green); line-height: 1.05; }
+  .hero p.sub { font-family: var(--serif); font-style: italic; font-size: clamp(1.05rem, 2.6vw, 1.5rem); margin-top: 14px; opacity: .85; }
+
+  /* 약력 */
+  .bio { padding-top: 0; }
+  .bio .wrap { max-width: 720px; }
+  .bio p { font-size: clamp(1rem, 2vw, 1.12rem); margin-bottom: 1.3em; }
+  .bio p:first-child::first-letter { font-family: var(--serif); font-size: 3.4em; float: left; line-height: .85; padding: 6px 10px 0 0; color: var(--coral); font-weight: 700; }
+
+  /* 통계 */
+  .stats { background: #fff; }
+  .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(12px, 2.5vw, 24px); margin-top: 36px; }
+  .stat {
+    background: var(--cream); border-radius: 18px; text-align: center;
+    padding: clamp(22px, 4vw, 36px) 12px; border: 1px solid rgba(45,106,79,.1);
+    transition: transform .25s, box-shadow .25s;
+  }
+  .stat:hover { transform: translateY(-4px); box-shadow: 0 12px 28px rgba(36,48,42,.12); }
+  .stat .num { font-family: var(--serif); font-weight: 900; color: var(--coral); font-size: clamp(1.9rem, 4.6vw, 3.2rem); line-height: 1.1; white-space: nowrap; }
+  .stat .label { margin-top: 8px; color: var(--green); font-weight: 600; font-size: clamp(.85rem, 1.6vw, 1rem); }
+
+  /* 뉴스레터 */
+  .join { text-align: center; }
+  .join .wrap { max-width: 560px; }
+  .join p.lead { color: var(--muted); margin: 10px 0 26px; }
+  .form { display: flex; gap: 10px; }
+  .form input {
+    flex: 1; min-width: 0; padding: 14px 20px; font: 1rem var(--sans); color: var(--ink);
+    border: 2px solid rgba(45,106,79,.3); border-radius: 999px; background: #fff; outline: none; transition: .2s;
+  }
+  .form input:focus { border-color: var(--green); box-shadow: 0 0 0 4px rgba(45,106,79,.12); }
+  .form button {
+    padding: 14px 28px; font: 600 1rem var(--sans); color: #fff; background: var(--coral);
+    border: 0; border-radius: 999px; cursor: pointer; transition: .2s; box-shadow: 0 8px 20px rgba(255,107,107,.35); white-space: nowrap;
+  }
+  .form button:hover { background: var(--coral-dark); transform: translateY(-2px); }
+  .success { display: none; padding: 26px 22px; background: rgba(45,106,79,.1); border: 2px solid var(--green); border-radius: 18px; color: var(--green); font-weight: 600; font-size: 1.1rem; }
+  .success.show { display: block; animation: pop .4s ease; }
+  @keyframes pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+
+  footer { text-align: center; padding: 28px 16px; color: var(--muted); font-size: .85rem; }
+
+  @media (max-width: 720px) {
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .form { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="index.html#home" class="logo">Wander<span>.</span>Suzy</a>
+  <ul>
+    <li><a href="index.html#home">홈</a></li>
+    <li><a href="blog.html">블로그</a></li>
+    <li><a href="about.html" class="current">소개</a></li>
+  </ul>
+</nav>
+
+<header class="hero">
+  <img class="avatar" src="https://picsum.photos/seed/suzy-face/440/440" alt="수지의 프로필 사진">
+  <div class="eyebrow">About</div>
+  <h1>Suzy</h1>
+  <p class="sub">Lisbon-born storyteller &amp; wanderer</p>
+</header>
+
+<section class="bio">
+  <div class="wrap">
+    <p>수지는 포르투갈 리스본에서 태어나 자랐습니다. 언덕 위 노란 트램과 아침마다 갓 구워 내는 파스테이스 데 나타의 냄새 속에서, 낯선 곳에 대한 호기심이 자연스럽게 자랐습니다. 대학을 졸업하자마자 배낭 하나를 메고 떠난 첫 여행이 지금의 블로그가 되었습니다.</p>
+    <p>지금은 도쿄를 본거지 삼아 세계 곳곳을 오가며 글과 사진으로 여행을 기록합니다. 유명한 명소보다 골목 끝의 작은 식당, 현지인의 식탁, 새벽의 고요한 공기를 좋아합니다. 이 블로그가 여러분의 다음 여행에 작은 영감이 되길 바랍니다.</p>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="wrap">
+    <h2 class="title">여행 통계</h2>
+    <div class="stat-grid">
+      <div class="stat"><div class="num">8개국</div><div class="label">방문한 나라</div></div>
+      <div class="stat"><div class="num">47,000km</div><div class="label">이동 거리</div></div>
+      <div class="stat"><div class="num">2년</div><div class="label">블로그 운영</div></div>
+      <div class="stat"><div class="num">156개 게시물</div><div class="label">여행 기록</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="join">
+  <div class="wrap">
+    <h2 class="title">Join the Journey</h2>
+    <p class="lead">새로운 여행 이야기를 가장 먼저 받아보세요.</p>
+    <form class="form" id="newsletter">
+      <input type="email" id="email" placeholder="이메일 주소를 입력하세요" required aria-label="이메일 주소">
+      <button type="submit">구독하기</button>
+    </form>
+    <div class="success" id="success" role="status">🎉 가입 완료! 모험 소식을 받아보려면 수신함을 확인하세요.</div>
+  </div>
+</section>
+
+<footer>© 2026 Wander With Suzy. All rights reserved.</footer>
+
+<script>
+  document.getElementById('newsletter').addEventListener('submit', e => {
+    e.preventDefault();
+    e.target.style.display = 'none';
+    document.getElementById('success').classList.add('show');
+  });
+</script>
+</body>
+</html>

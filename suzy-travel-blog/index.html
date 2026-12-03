@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wander With Suzy — Stories From Every Corner of the World</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root {
+    --cream: #FFF8F0;
+    --coral: #FF6B6B;
+    --coral-dark: #e85555;
+    --green: #2D6A4F;
+    --ink: #24302a;
+    --muted: #6b7a72;
+    --card: #ffffff;
+    --serif: 'Playfair Display', Georgia, serif;
+    --sans: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body { background: var(--cream); color: var(--ink); font-family: var(--sans); line-height: 1.6; }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; }
+
+  /* 네비게이션 */
+  .nav {
+    position: sticky; top: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px clamp(16px, 5vw, 48px);
+    background: rgba(255, 248, 240, .92); backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(45, 106, 79, .12);
+  }
+  .logo { font-family: var(--serif); font-weight: 700; font-size: 1.2rem; color: var(--green); text-decoration: none; }
+  .logo span { color: var(--coral); }
+  .nav ul { display: flex; gap: clamp(14px, 4vw, 32px); list-style: none; }
+  .nav ul a { text-decoration: none; font-weight: 500; font-size: .95rem; padding: 4px 0; border-bottom: 2px solid transparent; transition: .2s; }
+  .nav ul a:hover { color: var(--coral); border-color: var(--coral); }
+
+  /* 헤로 */
+  .hero {
+    text-align: center; padding: clamp(72px, 14vw, 150px) 20px clamp(56px, 10vw, 100px);
+    background:
+      radial-gradient(circle at 15% 20%, rgba(255,107,107,.14), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(45,106,79,.14), transparent 42%);
+  }
+  .eyebrow { text-transform: uppercase; letter-spacing: .3em; font-size: .75rem; color: var(--coral); font-weight: 600; margin-bottom: 18px; }
+  .hero h1 { font-family: var(--serif); font-weight: 900; font-size: clamp(2.8rem, 10vw, 6.5rem); line-height: 1.02; color: var(--green); letter-spacing: -.02em; }
+  .hero h1 em { color: var(--coral); font-style: italic; font-weight: 500; }
+  .hero p { font-family: var(--serif); font-style: italic; font-size: clamp(1.1rem, 2.8vw, 1.7rem); margin-top: 22px; color: var(--ink); opacity: .85; }
+  .btn { display: inline-block; margin-top: 34px; padding: 13px 30px; border-radius: 999px; background: var(--coral); color: #fff; text-decoration: none; font-weight: 600; transition: .2s; box-shadow: 0 8px 20px rgba(255,107,107,.35); }
+  .btn:hover { background: var(--coral-dark); transform: translateY(-2px); }
+
+  section { padding: clamp(40px, 7vw, 80px) clamp(16px, 5vw, 48px); }
+  .wrap { max-width: 1200px; margin: 0 auto; }
+  .section-head { text-align: center; margin-bottom: 28px; }
+  .section-head h2 { font-family: var(--serif); font-size: clamp(1.8rem, 5vw, 2.8rem); color: var(--green); }
+  .section-head p { color: var(--muted); margin-top: 6px; }
+
+  /* 필터 */
+  .filters { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+  .filter-btn {
+    font: 600 .9rem var(--sans); cursor: pointer; padding: 9px 22px; border-radius: 999px;
+    border: 2px solid var(--green); background: transparent; color: var(--green); transition: .2s;
+  }
+  .filter-btn:hover { background: rgba(45,106,79,.1); }
+  .filter-btn.active { background: var(--coral); border-color: var(--coral); color: #fff; }
+
+  /* 지도 */
+  #map { height: clamp(360px, 62vh, 600px); border-radius: 20px; border: 3px solid #fff; box-shadow: 0 12px 40px rgba(45,106,79,.2); z-index: 1; }
+  .leaflet-popup-content-wrapper { padding: 0; overflow: hidden; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  .leaflet-popup-content { margin: 0; width: 260px !important; }
+  .pop img { width: 100%; height: 140px; object-fit: cover; background: #ddd; }
+  .pop-body { padding: 14px 16px 16px; font-family: var(--sans); }
+  .pop-tag { display: inline-block; font-size: .68rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--green); background: rgba(45,106,79,.1); padding: 2px 10px; border-radius: 999px; }
+  .pop-body h3 { font-family: var(--serif); font-size: 1.25rem; color: var(--green); margin: 8px 0 4px; line-height: 1.2; }
+  .pop-body p { font-size: .88rem; color: var(--ink); margin: 0 0 12px; line-height: 1.5; }
+  .pop-link { display: inline-block; background: var(--coral); color: #fff !important; text-decoration: none; padding: 6px 16px; border-radius: 999px; font-size: .82rem; font-weight: 600; }
+  .pop-link:hover { background: var(--coral-dark); }
+  .leaflet-container a.leaflet-popup-close-button { color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); font-size: 22px; top: 6px; right: 8px; }
+
+  /* 블로그 카드 */
+  .posts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px; }
+  .post { background: var(--card); border-radius: 18px; overflow: hidden; box-shadow: 0 6px 24px rgba(36,48,42,.08); transition: .25s; display: flex; flex-direction: column; }
+  .post:hover { transform: translateY(-6px); box-shadow: 0 14px 34px rgba(36,48,42,.15); }
+  .post img { width: 100%; aspect-ratio: 16/10; object-fit: cover; }
+  .post-body { padding: 20px 22px 24px; display: flex; flex-direction: column; flex: 1; }
+  .post time { font-size: .8rem; color: var(--coral); font-weight: 600; }
+  .post h3 { font-family: var(--serif); font-size: 1.3rem; color: var(--green); margin: 6px 0 8px; line-height: 1.3; }
+  .post p { color: var(--muted); font-size: .94rem; flex: 1; }
+  .post a.more { margin-top: 14px; color: var(--coral); font-weight: 600; text-decoration: none; }
+  .post a.more:hover { text-decoration: underline; }
+
+  /* 소개 */
+  .about { background: var(--green); color: var(--cream); }
+  .about .wrap { display: grid; grid-template-columns: 220px 1fr; gap: 40px; align-items: center; max-width: 900px; }
+  .about img { width: 220px; height: 220px; border-radius: 50%; object-fit: cover; border: 5px solid var(--coral); }
+  .about h2 { font-family: var(--serif); font-size: clamp(1.8rem, 4vw, 2.5rem); margin-bottom: 12px; }
+  .about p { opacity: .92; }
+
+  footer { text-align: center; padding: 28px 16px; color: var(--muted); font-size: .85rem; }
+
+  @media (max-width: 640px) {
+    .about .wrap { grid-template-columns: 1fr; text-align: center; justify-items: center; gap: 24px; }
+    .about img { width: 160px; height: 160px; }
+    .leaflet-popup-content { width: 230px !important; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a href="#home" class="logo">Wander<span>.</span>Suzy</a>
+  <ul>
+    <li><a href="#home">홈</a></li>
+    <li><a href="blog.html">블로그</a></li>
+    <li><a href="about.html">소개</a></li>
+  </ul>
+</nav>
+
+<header class="hero" id="home">
+  <div class="eyebrow">Travel · Food · Culture</div>
+  <h1>Wander With <em>Suzy</em></h1>
+  <p>Stories From Every Corner of the World</p>
+  <a href="#map-section" class="btn">지도 탐험하기</a>
+</header>
+
+<section id="map-section">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>수지의 여행 지도</h2>
+      <p>핀을 눌러 그곳의 이야기를 만나보세요.</p>
+    </div>
+    <div class="filters" role="group" aria-label="카테고리 필터">
+      <button class="filter-btn active" data-filter="all">전체</button>
+      <button class="filter-btn" data-filter="culture">문화</button>
+      <button class="filter-btn" data-filter="food">음식</button>
+      <button class="filter-btn" data-filter="adventure">모험</button>
+    </div>
+    <div id="map" role="application" aria-label="세계 여행 지도"></div>
+  </div>
+</section>
+
+<section id="blog">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>최신 이야기</h2>
+      <p>갓 도착한 여행 기록들</p>
+    </div>
+    <div class="posts">
+      <article class="post">
+        <img src="https://picsum.photos/seed/suzy-lisbon-post/640/400" alt="리스본 골든 아워" loading="lazy">
+        <div class="post-body">
+          <time datetime="2026-11-20">2026년 11월 20일</time>
+          <h3>리스본의 골든 아워를 쫓아서</h3>
+          <p>트램 28번을 타고 언덕을 오르내리다 마주한 노을. 파스테이스 데 나타 한 입이면 하루가 완벽해집니다.</p>
+          <a href="#" class="more">더 보기 →</a>
+        </div>
+      </article>
+      <article class="post">
+        <img src="https://picsum.photos/seed/suzy-bangkok-post/640/400" alt="방콕 길거리 음식" loading="lazy">
+        <div class="post-body">
+          <time datetime="2026-11-08">2026년 11월 8일</time>
+          <h3>방콕 길거리 음식 완전 정복</h3>
+          <p>팟타이부터 망고 스티키 라이스까지, 야시장 골목마다 숨어 있는 진짜 맛집 12곳을 소개합니다.</p>
+          <a href="#" class="more">더 보기 →</a>
+        </div>
+      </article>
+      <article class="post">
+        <img src="https://picsum.photos/seed/suzy-bali-post/640/400" alt="발리 계단식 논" loading="lazy">
+        <div class="post-body">
+          <time datetime="2026-10-27">2026년 10월 27일</time>
+          <h3>새벽 5시, 발리의 계단식 논</h3>
+          <p>안개 낀 논둑길을 걷고 사원에서 향을 피우고, 오후엔 파도 위에서. 발리에서의 완벽한 하루.</p>
+          <a href="#" class="more">더 보기 →</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="wrap">
+    <img src="https://picsum.photos/seed/suzy-portrait/400/400" alt="수지 프로필 사진">
+    <div>
+      <h2>안녕하세요, 수지예요</h2>
+      <p>리스본에서 시작해 지금은 도쿄를 본거지 삼아 세계 곳곳을 떠도는 여행 블로거입니다. 유명한 명소보다 골목 끝의 작은 가게, 현지인의 식탁, 새벽의 공기를 기록합니다. 함께 떠나요!</p>
+    </div>
+  </div>
+</section>
+
+<footer>© 2026 Wander With Suzy. All rights reserved.</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  // category: culture(문화) / food(음식) / adventure(모험)
+  const LABELS = { culture: '문화', food: '음식', adventure: '모험' };
+  const places = [
+    { country: '포르투갈, 리스본', lat: 38.7223, lng: -9.1393, cat: 'culture', tag: '본거지', desc: '모든 것이 시작된 곳. 파스테이스 데 나타와 골든 아워의 석양.' },
+    { country: '일본, 도쿄', lat: 35.6762, lng: 139.6503, cat: 'culture', desc: '벚꽃과 아름답고 절제된 혼돈.' },
+    { country: '태국, 방콕', lat: 13.7563, lng: 100.5018, cat: 'food', desc: '길거리 음식의 천국. 구석구석마다 새로운 맛이 기다린다.' },
+    { country: '모로코, 마라케시', lat: 31.6295, lng: -7.9811, cat: 'adventure', desc: '수크, 다채로운 색감, 그리고 황홀한 광란.' },
+    { country: '이탈리아, 아말피 해안', lat: 40.6340, lng: 14.6027, cat: 'culture', desc: '레몬 나무, 절벽길 드라이브, 그리고 가장 푸른 바다.' },
+    { country: '베트남, 하노이', lat: 21.0278, lng: 105.8342, cat: 'food', desc: '오토바이, 김이 모락모락 피어오르는 포, 그리고 구시가지의 마법.' },
+    { country: '그리스, 산토리니', lat: 36.3932, lng: 25.4615, cat: 'culture', desc: '푸른 돔과 믿을 수 없을 만큼 아름다운 석양.' },
+    { country: '인도네시아, 발리', lat: -8.3405, lng: 115.0920, cat: 'adventure', desc: '새벽의 계단식 논, 사원의 향기, 그리고 서핑.' }
+  ];
+
+  const map = L.map('map', { worldCopyJump: true, minZoom: 2 }).setView([25, 40], 2);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri', maxZoom: 18
+  }).addTo(map);
+
+  const markers = places.map((p, i) => {
+    const m = L.circleMarker([p.lat, p.lng], {
+      radius: 10, color: '#fff', weight: 3, fillColor: '#FF6B6B', fillOpacity: 1
+    });
+    const photo = `https://picsum.photos/seed/suzy-${i}/520/280`;
+    m.bindPopup(`
+      <div class="pop">
+        <img src="${photo}" alt="${p.country}">
+        <div class="pop-body">
+          <span class="pop-tag">${p.tag ? p.tag + ' · ' : ''}${LABELS[p.cat]}</span>
+          <h3>${p.country}</h3>
+          <p>${p.desc}</p>
+          <a class="pop-link" href="#blog">더 보기</a>
+        </div>
+      </div>`, { maxWidth: 260, closeButton: true });
+    m.on('mouseover', () => m.setStyle({ radius: 13 }));
+    m.on('mouseout', () => m.setStyle({ radius: 10 }));
+    m.cat = p.cat;
+    m.addTo(map);
+    return m;
+  });
+
+  // 필터: 조건에 맞는 핀만 표시
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.dataset.filter;
+      map.closePopup();
+      markers.forEach(m => {
+        const show = f === 'all' || m.cat === f;
+        if (show && !map.hasLayer(m)) m.addTo(map);
+        if (!show && map.hasLayer(m)) map.removeLayer(m);
+      });
+    });
+  });
+</script>
+</body>
+</html>
